@@ -15,7 +15,7 @@ SprintPro is planned as a production-oriented, multi-tenant Agile project manage
 
 ## Repository status
 
-The repository currently contains a minimal Next.js starter (`src/app`), Tailwind CSS, ESLint, and strict TypeScript configuration. PostgreSQL, Sequelize, authentication, domain modules, shadcn/ui, form/data libraries, and test tooling are not configured yet. No application features have been implemented. The requested stack is the agreed target, not a claim about installed dependencies.
+The repository currently includes a public marketing experience and frontend-only login, registration, and password-recovery forms. The forms validate input locally and do not create accounts, start sessions, or send email. PostgreSQL, Sequelize, backend authentication, domain modules, shadcn/ui, form/data libraries, and test tooling are not configured yet. The requested stack is the agreed target, not a claim about installed dependencies.
 
 No additional dependencies were installed while preparing this project overview.
 
