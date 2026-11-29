@@ -3,6 +3,7 @@ import "server-only";
 import type { Sequelize } from "sequelize";
 
 import { EmailVerificationToken } from "@/modules/auth/models/email-verification-token.model";
+import { AuthRateLimit } from "@/modules/auth/models/auth-rate-limit.model";
 import { Session } from "@/modules/auth/models/session.model";
 import { Company } from "@/modules/companies/models/company.model";
 import { CompanyMembership } from "@/modules/companies/models/company-membership.model";
@@ -18,6 +19,7 @@ export function initializeModels(sequelize: Sequelize): void {
   CompanyMembership.initialize(sequelize);
   Session.initialize(sequelize);
   EmailVerificationToken.initialize(sequelize);
+  AuthRateLimit.initialize(sequelize);
 
   Company.hasMany(CompanyMembership, { as: "memberships", foreignKey: "companyId", onUpdate: "CASCADE", onDelete: "CASCADE" });
   CompanyMembership.belongsTo(Company, { as: "company", foreignKey: "companyId", onUpdate: "CASCADE", onDelete: "CASCADE" });
@@ -36,4 +38,4 @@ export function initializeModels(sequelize: Sequelize): void {
   initialized.add(sequelize);
 }
 
-export { Company, CompanyMembership, EmailVerificationToken, Session, User };
+export { AuthRateLimit, Company, CompanyMembership, EmailVerificationToken, Session, User };

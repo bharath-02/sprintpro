@@ -1,16 +1,16 @@
 import "server-only";
 
-import { DataTypes, literal, Model, type InferAttributes, type InferCreationAttributes, type Sequelize } from "sequelize";
+import { DataTypes, literal, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes, type Sequelize } from "sequelize";
 
 export class Session extends Model<InferAttributes<Session>, InferCreationAttributes<Session>> {
-  declare id: string;
+  declare id: CreationOptional<string>;
   declare userId: string;
   declare tokenHash: string;
   declare rememberMe: boolean;
   declare expiresAt: Date;
-  declare revokedAt: Date | null;
-  declare createdAt: Date;
-  declare updatedAt: Date;
+  declare revokedAt: CreationOptional<Date | null>;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
 
   static initialize(sequelize: Sequelize): void {
     Session.init(

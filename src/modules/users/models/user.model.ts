@@ -1,15 +1,15 @@
 import "server-only";
 
-import { DataTypes, literal, Model, type InferAttributes, type InferCreationAttributes, type Sequelize } from "sequelize";
+import { DataTypes, literal, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes, type Sequelize } from "sequelize";
 
 export class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
-  declare id: string;
+  declare id: CreationOptional<string>;
   declare fullName: string;
   declare email: string;
   declare passwordHash: string;
-  declare emailVerifiedAt: Date | null;
-  declare createdAt: Date;
-  declare updatedAt: Date;
+  declare emailVerifiedAt: CreationOptional<Date | null>;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
 
   static initialize(sequelize: Sequelize): void {
     User.init(

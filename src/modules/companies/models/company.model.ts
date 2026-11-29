@@ -1,12 +1,12 @@
 import "server-only";
 
-import { DataTypes, literal, Model, type InferAttributes, type InferCreationAttributes, type Sequelize } from "sequelize";
+import { DataTypes, literal, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes, type Sequelize } from "sequelize";
 
 export class Company extends Model<InferAttributes<Company>, InferCreationAttributes<Company>> {
-  declare id: string;
+  declare id: CreationOptional<string>;
   declare name: string;
-  declare createdAt: Date;
-  declare updatedAt: Date;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
 
   static initialize(sequelize: Sequelize): void {
     Company.init(

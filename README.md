@@ -15,9 +15,9 @@ SprintPro is planned as a production-oriented, multi-tenant Agile project manage
 
 ## Repository status
 
-The repository includes a public marketing experience and frontend-only login, registration, and password-recovery forms. The forms do not create accounts, start sessions, or send email. PostgreSQL connectivity, the initial identity data models, and their Sequelize CLI migrations are configured. Authentication and account workflows remain unimplemented.
+The repository includes a public marketing experience and login, registration, and password-recovery screens. Authentication services use PostgreSQL-backed accounts and sessions, with explicit migrations. Password-reset functionality remains inactive; Resend email delivery must be explicitly configured before it sends.
 
-Database schema changes use reviewed migrations only. The initial schema includes users, companies, company memberships, sessions, and email verification tokens; authentication and application workflows remain future work.
+Database schema changes use reviewed migrations only. The schema includes users, companies, company memberships, sessions, email verification tokens, and auth rate-limit buckets. No automatic schema synchronization is used.
 
 ## Local development
 
@@ -38,7 +38,13 @@ Copy-Item .env.example .env.local
 
 Set `DATABASE_URL` to the application connection string. For Neon, use the pooled endpoint for runtime connections. Set `DATABASE_URL_DIRECT` to the direct/unpooled connection string for Sequelize CLI migrations. For a local PostgreSQL server, both can use the same `postgresql://...` connection string. Keep SSL options supplied by Neon in its connection strings.
 
-`TEST_DATABASE_URL` is reserved for a separate disposable database used by future integration tests and Sequelize CLI commands under the test environment. Do not point it at a development or production database.
+`TEST_DATABASE_URL` is reserved for a separate disposable database used by integration/E2E tests and Sequelize CLI commands under the test environment. Do not point it at a development or production database. Tests must fail closed if it is missing.
+
+### Authentication development setup
+
+Set `AUTH_RATE_LIMIT_SECRET` to a locally generated 32-byte hex value using the command in `.env.example`. Keep it server-side. Local development uses `EMAIL_PROVIDER=local` and an in-memory email preview inbox; it does not call Resend. Resend delivery requires `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`, and `APP_BASE_URL` in a configured deployment environment. Do not add real credentials to `.env.example` or commit `.env.local`.
+
+Run unit tests with `npm test`. Before integration/E2E tests, point `TEST_DATABASE_URL` to a disposable database, apply its migrations with `npm run db:migrate:test`, and never use `DATABASE_URL` as the test connection.
 
 Verify connectivity without creating or changing schema:
 
@@ -46,7 +52,7 @@ Verify connectivity without creating or changing schema:
 npm run db:check
 ```
 
-The check authenticates and runs `SELECT 1`. `npm run db:migrate` and `npm run db:migrate:undo` are configured for future reviewed migrations; this milestone does not include any migrations or tables, so there is currently nothing to apply.
+The check authenticates and runs `SELECT 1`. `npm run db:migrate` and `npm run db:migrate:undo` apply reviewed development migrations. `npm run db:migrate:test` applies them to the configured disposable test database.
 
 ## Proposed source layout
 

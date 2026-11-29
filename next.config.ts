@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  serverExternalPackages: ["sequelize"],
+  serverExternalPackages: ["sequelize", "argon2"],
   turbopack: {
     rules: {
       "*.css": {

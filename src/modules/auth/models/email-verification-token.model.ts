@@ -1,15 +1,15 @@
 import "server-only";
 
-import { DataTypes, literal, Model, type InferAttributes, type InferCreationAttributes, type Sequelize } from "sequelize";
+import { DataTypes, literal, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes, type Sequelize } from "sequelize";
 
 export class EmailVerificationToken extends Model<InferAttributes<EmailVerificationToken>, InferCreationAttributes<EmailVerificationToken>> {
-  declare id: string;
+  declare id: CreationOptional<string>;
   declare userId: string;
   declare tokenHash: string;
   declare expiresAt: Date;
-  declare consumedAt: Date | null;
-  declare createdAt: Date;
-  declare updatedAt: Date;
+  declare consumedAt: CreationOptional<Date | null>;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
 
   static initialize(sequelize: Sequelize): void {
     EmailVerificationToken.init(

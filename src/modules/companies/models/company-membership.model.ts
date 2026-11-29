@@ -1,17 +1,17 @@
 import "server-only";
 
-import { DataTypes, literal, Model, type InferAttributes, type InferCreationAttributes, type Sequelize } from "sequelize";
+import { DataTypes, literal, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes, type Sequelize } from "sequelize";
 
 export const COMPANY_ROLES = ["OWNER", "ADMIN", "MEMBER"] as const;
 export type CompanyRole = (typeof COMPANY_ROLES)[number];
 
 export class CompanyMembership extends Model<InferAttributes<CompanyMembership>, InferCreationAttributes<CompanyMembership>> {
-  declare id: string;
+  declare id: CreationOptional<string>;
   declare companyId: string;
   declare userId: string;
   declare role: CompanyRole;
-  declare createdAt: Date;
-  declare updatedAt: Date;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
 
   static initialize(sequelize: Sequelize): void {
     CompanyMembership.init(

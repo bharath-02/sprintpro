@@ -2,7 +2,7 @@
 
 ## Current state
 
-The repository is a Next.js 16 App Router application using React 19, TypeScript strict mode, Tailwind CSS 4, and ESLint. PostgreSQL connectivity, initial Sequelize identity models, and explicit migrations are configured. Authentication workflows, other domain modules, test frameworks, and production integrations remain future work. See the root README for existing scripts and the target stack.
+The repository is a Next.js 16 App Router application using React 19, TypeScript strict mode, Tailwind CSS 4, and ESLint. PostgreSQL connectivity, Sequelize identity models, authentication services, and explicit migrations are configured. Other product domains remain future work. See [Authentication Architecture](authentication.md) for approved auth decisions and environment setup.
 
 ## Proposed boundaries
 
@@ -34,7 +34,7 @@ See the root README's proposed source layout. Domain names and module internals 
 
 Record final choices and their consequences in `docs/decisions/` before they become hard to change.
 
-1. **Identity and authentication:** managed identity provider vs. self-hosted authentication; session/token model; account uniqueness and company membership lifecycle.
+1. **Account lifecycle:** password reset, account deletion, and any future identity-provider changes. Authentication, session, and email-verification decisions are accepted in [ADR 0001](../decisions/0001-authentication-and-identity.md).
 2. **Tenant isolation:** application-enforced tenant scoping alone vs. PostgreSQL row-level security in addition; whether users can belong to multiple companies and how active company context is selected.
 3. **Authorization model:** fixed company roles vs. configurable roles; company-level and product-level permissions; treatment of product owners, admins, and guests.
 4. **Core data model:** membership cardinality, product/team ownership, backlog hierarchy, task states, estimates, sprint rollover/carryover, and audit history.
