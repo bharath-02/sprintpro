@@ -9,6 +9,13 @@ import { incrementBucketsAndCleanup } from "@/modules/auth/repositories/rate-lim
 import { verifyEmailAndCreateSession } from "@/modules/auth/services/email-verification.service";
 import { createRawToken, hashToken } from "@/modules/auth/security/token";
 import { hashPassword } from "@/modules/auth/security/password";
+import { Product } from "@/lib/db/models";
+import { requireCompanyRole } from "@/lib/auth/authorization";
+import { listCompanyProducts, findCompanyProduct } from "@/modules/products/services/product.service";
+
+jest.mock("../../src/lib/auth/current-user", () => ({ requireCurrentPrincipal: jest.fn() }));
+
+import { requireCurrentPrincipal } from "@/lib/auth/current-user";
 
 describe("authentication database schema and concurrency", () => {
   const sequelize = getSequelize();
@@ -28,7 +35,7 @@ describe("authentication database schema and concurrency", () => {
         "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'",
       );
       expect(new Set(tables.rows.map(({ table_name }) => table_name))).toEqual(new Set([
-        "users", "companies", "company_memberships", "sessions", "email_verification_tokens", "auth_rate_limits", "SequelizeMeta",
+        "users", "companies", "company_memberships", "sessions", "email_verification_tokens", "auth_rate_limits", "products", "SequelizeMeta",
       ]));
     } finally {
       await client.end();
@@ -50,6 +57,7 @@ describe("authentication database schema and concurrency", () => {
         "sessions.id", "sessions.user_id", "sessions.token_hash", "sessions.remember_me", "sessions.expires_at", "sessions.revoked_at", "sessions.created_at", "sessions.updated_at",
         "email_verification_tokens.id", "email_verification_tokens.user_id", "email_verification_tokens.token_hash", "email_verification_tokens.expires_at", "email_verification_tokens.consumed_at", "email_verification_tokens.created_at", "email_verification_tokens.updated_at",
         "auth_rate_limits.bucket_hash", "auth_rate_limits.hits", "auth_rate_limits.window_started_at", "auth_rate_limits.expires_at", "auth_rate_limits.created_at", "auth_rate_limits.updated_at",
+        "products.id", "products.company_id", "products.name", "products.description", "products.created_at", "products.updated_at",
       ];
       expect(columnNames).toEqual(new Set(expectedColumns));
       expect(columns.rows.find((column) => column.table_name === "users" && column.column_name === "password_hash")?.is_nullable).toBe("NO");
@@ -63,7 +71,9 @@ describe("authentication database schema and concurrency", () => {
         "users_email_lower_unique", "company_memberships_company_user_unique", "company_memberships_user_id_index",
         "sessions_token_hash_unique", "sessions_user_id_index", "email_verification_tokens_token_hash_unique",
         "email_verification_tokens_user_id_index", "auth_rate_limits_expires_at_index",
+        "products_company_name_lower_unique",
       ]) expect(indexNames).toContain(name);
+      expect(indexes.rows.find(({ indexname }) => indexname === "products_company_name_lower_unique")?.indexdef).toMatch(/company_id.*lower\(\(?name/i);
       expect(indexes.rows.find(({ indexname }) => indexname === "users_email_lower_unique")?.indexdef).toMatch(/lower\(/i);
 
       const constraints = await client.query<{ conname: string; definition: string }>(
@@ -73,6 +83,7 @@ describe("authentication database schema and concurrency", () => {
       expect(definitions.get("company_memberships_role_check")).toMatch(/'OWNER'.*'ADMIN'.*'MEMBER'/);
       expect(definitions.get("users_password_hash_argon2id_check")).toContain("$argon2id$");
       expect(definitions.get("sessions_token_hash_hex_check")).toContain("64");
+      expect(definitions.get("products_name_nonblank_check")).toMatch(/btrim\(\(?name/i);
 
       const foreignKeys = await client.query<{ conname: string; delete_action: string }>(
         "SELECT conname, confdeltype AS delete_action FROM pg_constraint WHERE contype = 'f' AND connamespace = 'public'::regnamespace",
@@ -82,8 +93,47 @@ describe("authentication database schema and concurrency", () => {
       expect(deleteActions.get("company_memberships_user_id_fkey")).toBe("r");
       expect(deleteActions.get("sessions_user_id_fkey")).toBe("c");
       expect(deleteActions.get("email_verification_tokens_user_id_fkey")).toBe("c");
+      expect(deleteActions.get("products_company_id_fkey")).toBe("c");
     } finally {
       await client.end();
+    }
+  });
+
+  it("creates products with company-scoped unique names and scopes list and detail queries", async () => {
+    const suffix = createRawToken();
+    const company = await Company.create({ name: `Product ${suffix}` });
+    const otherCompany = await Company.create({ name: `Other ${suffix}` });
+    try {
+      const product = await Product.create({ companyId: company.id, name: "BGOF", description: "Payments platform" });
+      const otherProduct = await Product.create({ companyId: otherCompany.id, name: "BGOF", description: null });
+      expect((await listCompanyProducts(company.id)).map(({ id }) => id)).toEqual([product.id]);
+      expect(await findCompanyProduct(company.id, product.id)).toMatchObject({ id: product.id, name: "BGOF" });
+      expect(await findCompanyProduct(company.id, otherProduct.id)).toBeNull();
+      await expect(Product.create({ companyId: company.id, name: "bgof", description: null })).rejects.toThrow();
+      await expect(Product.create({ companyId: company.id, name: "   ", description: null })).rejects.toThrow();
+    } finally {
+      await Company.destroy({ where: { id: [company.id, otherCompany.id] } });
+    }
+  });
+
+  it("allows OWNER and ADMIN company roles and rejects MEMBER product creation authorization", async () => {
+    const suffix = createRawToken();
+    const user = await User.create({ fullName: "Role Test", email: `${suffix}@example.test`, passwordHash: await hashPassword("test-only password 123"), emailVerifiedAt: new Date() });
+    const company = await Company.create({ name: `Roles ${suffix}` });
+    await CompanyMembership.create({ userId: user.id, companyId: company.id, role: "OWNER" });
+    try {
+      const principal = { user: { id: user.id, fullName: user.fullName, email: user.email }, memberships: [{ companyId: company.id, role: "OWNER" as const }], sessionId: "test", expiresAt: new Date(Date.now() + 60_000) };
+      const currentPrincipal = jest.mocked(requireCurrentPrincipal);
+      currentPrincipal.mockResolvedValue(principal);
+      await expect(requireCompanyRole(company.id, ["OWNER", "ADMIN"])).resolves.toMatchObject({ membership: { role: "OWNER" } });
+      await CompanyMembership.update({ role: "ADMIN" }, { where: { userId: user.id, companyId: company.id } });
+      await expect(requireCompanyRole(company.id, ["OWNER", "ADMIN"])).resolves.toMatchObject({ membership: { role: "ADMIN" } });
+      await CompanyMembership.update({ role: "MEMBER" }, { where: { userId: user.id, companyId: company.id } });
+      await expect(requireCompanyRole(company.id, ["OWNER", "ADMIN"])).rejects.toThrow("Not authorized");
+      currentPrincipal.mockReset();
+    } finally {
+      await Company.destroy({ where: { id: company.id } });
+      await user.destroy();
     }
   });
 

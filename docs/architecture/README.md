@@ -2,7 +2,7 @@
 
 ## Current state
 
-The repository is a Next.js 16 App Router application using React 19, TypeScript strict mode, Tailwind CSS 4, and ESLint. PostgreSQL connectivity, Sequelize identity models, authentication services, and explicit migrations are configured. Other product domains remain future work. See [Authentication Architecture](authentication.md) for approved auth decisions and environment setup.
+The repository is a Next.js 16 App Router application using React 19, TypeScript strict mode, Tailwind CSS 4, and ESLint. PostgreSQL connectivity, Sequelize identity and product models, authentication services, and explicit migrations are configured. The initial workspace supports one company membership per user and company-scoped product management. Product-specific teams and roles remain future work. See [Authentication Architecture](authentication.md) for approved auth decisions and environment setup.
 
 ## Proposed boundaries
 
@@ -23,6 +23,8 @@ Sequelize models live with their owning domains under `src/modules/<domain>/mode
 3. Domain logic receives explicit actor and tenant context and applies business rules.
 4. Server-side repositories use Sequelize/PostgreSQL and constrain company-owned reads and writes by tenant and parent-resource ownership.
 5. The boundary returns a response or renders data. Database models, credentials, and queries never cross into client bundles.
+
+The current company workspace resolves the authenticated user's database membership and requires exactly one company. Product create actions independently enforce OWNER or ADMIN on the server. Product list and detail queries always include the resolved company ID; a product from another company is treated as not found. Product-specific assignments and roles will be modeled separately from company memberships when that later scope is approved.
 
 Every company-owned operation must verify tenant ownership even when the caller supplies a resource ID. Tenant isolation must be enforced in domain/repository behavior, and supported by database constraints/indexes where applicable. The exact defense-in-depth strategy remains an open decision.
 

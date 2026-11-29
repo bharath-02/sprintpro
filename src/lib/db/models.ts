@@ -8,6 +8,7 @@ import { Session } from "@/modules/auth/models/session.model";
 import { Company } from "@/modules/companies/models/company.model";
 import { CompanyMembership } from "@/modules/companies/models/company-membership.model";
 import { User } from "@/modules/users/models/user.model";
+import { Product } from "@/modules/products/models/product.model";
 
 const initialized = new WeakSet<Sequelize>();
 
@@ -20,6 +21,7 @@ export function initializeModels(sequelize: Sequelize): void {
   Session.initialize(sequelize);
   EmailVerificationToken.initialize(sequelize);
   AuthRateLimit.initialize(sequelize);
+  Product.initialize(sequelize);
 
   Company.hasMany(CompanyMembership, { as: "memberships", foreignKey: "companyId", onUpdate: "CASCADE", onDelete: "CASCADE" });
   CompanyMembership.belongsTo(Company, { as: "company", foreignKey: "companyId", onUpdate: "CASCADE", onDelete: "CASCADE" });
@@ -34,8 +36,10 @@ export function initializeModels(sequelize: Sequelize): void {
     onDelete: "CASCADE",
   });
   EmailVerificationToken.belongsTo(User, { as: "user", foreignKey: "userId", onUpdate: "CASCADE", onDelete: "CASCADE" });
+  Company.hasMany(Product, { as: "products", foreignKey: "companyId", onUpdate: "CASCADE", onDelete: "CASCADE" });
+  Product.belongsTo(Company, { as: "company", foreignKey: "companyId", onUpdate: "CASCADE", onDelete: "CASCADE" });
 
   initialized.add(sequelize);
 }
 
-export { AuthRateLimit, Company, CompanyMembership, EmailVerificationToken, Session, User };
+export { AuthRateLimit, Company, CompanyMembership, EmailVerificationToken, Product, Session, User };
