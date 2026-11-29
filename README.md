@@ -15,9 +15,9 @@ SprintPro is planned as a production-oriented, multi-tenant Agile project manage
 
 ## Repository status
 
-The repository currently includes a public marketing experience and frontend-only login, registration, and password-recovery forms. The forms validate input locally and do not create accounts, start sessions, or send email. PostgreSQL, Sequelize, backend authentication, domain modules, shadcn/ui, form/data libraries, and test tooling are not configured yet. The requested stack is the agreed target, not a claim about installed dependencies.
+The repository includes a public marketing experience and frontend-only login, registration, and password-recovery forms. The forms do not create accounts, start sessions, or send email. PostgreSQL connectivity and Sequelize CLI are configured, but no application tables, authentication, or migrations have been added yet.
 
-No additional dependencies were installed while preparing this project overview.
+Database connectivity uses Sequelize and PostgreSQL; authentication and application schema are still future work.
 
 ## Local development
 
@@ -28,7 +28,25 @@ The starter currently exposes these npm scripts:
 - `npm run start` — serve a production build
 - `npm run lint` — run ESLint
 
-Database setup, environment variables, and test commands will be documented when those systems are configured. Do not assume PostgreSQL or migrations are ready to run.
+### PostgreSQL connection setup
+
+Use Node.js 22 or newer. Install PostgreSQL locally, or create a development branch/database with Neon. Copy `.env.example` to `.env.local` and set the connection strings locally; never commit `.env.local` or share credentials in chat.
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Set `DATABASE_URL` to the application connection string. For Neon, use the pooled endpoint for runtime connections. Set `DATABASE_URL_DIRECT` to the direct/unpooled connection string for Sequelize CLI migrations. For a local PostgreSQL server, both can use the same `postgresql://...` connection string. Keep SSL options supplied by Neon in its connection strings.
+
+`TEST_DATABASE_URL` is reserved for a separate disposable database used by future integration tests and Sequelize CLI commands under the test environment. Do not point it at a development or production database.
+
+Verify connectivity without creating or changing schema:
+
+```powershell
+npm run db:check
+```
+
+The check authenticates and runs `SELECT 1`. `npm run db:migrate` and `npm run db:migrate:undo` are configured for future reviewed migrations; this milestone does not include any migrations or tables, so there is currently nothing to apply.
 
 ## Proposed source layout
 
