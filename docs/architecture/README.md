@@ -2,7 +2,7 @@
 
 ## Current state
 
-The repository is a minimal Next.js 16 App Router starter using React 19, TypeScript strict mode, Tailwind CSS 4, and ESLint. It has a starter page/layout and no configured database, authentication, domain modules, test frameworks, or production integrations. See the root README for existing scripts and the target stack.
+The repository is a Next.js 16 App Router application using React 19, TypeScript strict mode, Tailwind CSS 4, and ESLint. PostgreSQL connectivity, initial Sequelize identity models, and explicit migrations are configured. Authentication workflows, other domain modules, test frameworks, and production integrations remain future work. See the root README for existing scripts and the target stack.
 
 ## Proposed boundaries
 
@@ -15,6 +15,8 @@ The repository is a minimal Next.js 16 App Router starter using React 19, TypeSc
 The target layout is a proposal. Keep the implementation small until boundaries are justified by real features. Do not create a separate service deployment for each module; this is a modular monolith.
 
 ## Request and data flow
+
+Sequelize models live with their owning domains under `src/modules/<domain>/models`. The server-only `src/lib/db/models.ts` registry initializes models and associations once per Sequelize instance. Migrations are authoritative; do not use `sequelize.sync()`, `alter`, or automatic schema synchronization. The initial identity schema stores Argon2id password hashes and SHA-256 token hashes only. Membership roles are text constrained to `OWNER`, `ADMIN`, and `MEMBER`; deleting a user is restricted while memberships exist, while sessions and verification tokens cascade with that user.
 
 1. A Next.js page or route handler obtains the authenticated principal and active company context.
 2. The boundary validates untrusted input with Zod and checks the relevant role and resource permissions.

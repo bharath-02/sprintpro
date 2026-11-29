@@ -15,9 +15,9 @@ SprintPro is planned as a production-oriented, multi-tenant Agile project manage
 
 ## Repository status
 
-The repository includes a public marketing experience and frontend-only login, registration, and password-recovery forms. The forms do not create accounts, start sessions, or send email. PostgreSQL connectivity and Sequelize CLI are configured, but no application tables, authentication, or migrations have been added yet.
+The repository includes a public marketing experience and frontend-only login, registration, and password-recovery forms. The forms do not create accounts, start sessions, or send email. PostgreSQL connectivity, the initial identity data models, and their Sequelize CLI migrations are configured. Authentication and account workflows remain unimplemented.
 
-Database connectivity uses Sequelize and PostgreSQL; authentication and application schema are still future work.
+Database schema changes use reviewed migrations only. The initial schema includes users, companies, company memberships, sessions, and email verification tokens; authentication and application workflows remain future work.
 
 ## Local development
 

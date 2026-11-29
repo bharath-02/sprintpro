@@ -2,6 +2,7 @@ import "server-only";
 import { Sequelize } from "sequelize";
 
 import { getServerEnv } from "@/lib/config/env";
+import { initializeModels } from "@/lib/db/models";
 
 const globalForSequelize = globalThis as typeof globalThis & {
   sprintProSequelize?: Sequelize;
@@ -22,6 +23,7 @@ export function getSequelize(): Sequelize {
       },
     });
 
+    initializeModels(sequelize);
     globalForSequelize.sprintProSequelize = sequelize;
   }
 
